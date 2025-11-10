@@ -36,6 +36,15 @@ from openhands.server.shared import conversation_manager, server_config
 from openhands.server.types import AppMode
 from openhands.version import get_version
 
+# Hummingbot Center integration
+try:
+    from openhands.center.api import center_router
+    from openhands.center.config import center_config
+    CENTER_AVAILABLE = center_config.enabled
+except ImportError:
+    CENTER_AVAILABLE = False
+    center_router = None
+
 mcp_app = mcp_server.http_app(path='/mcp')
 
 
@@ -93,4 +102,9 @@ if server_config.app_mode == AppMode.OSS:
 if server_config.enable_v1:
     app.include_router(v1_router.router)
 app.include_router(trajectory_router)
+
+# Include Hummingbot Center if enabled
+if CENTER_AVAILABLE and center_router:
+    app.include_router(center_router)
+
 add_health_endpoints(app)
